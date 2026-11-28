@@ -180,3 +180,8 @@ BEGIN
     CREATE POLICY "Public Lookup Orders" ON orders FOR SELECT USING (true);
   END IF;
 END $$;
+
+-- 7. Ensure PostgREST roles have table permissions
+GRANT USAGE ON SCHEMA public TO postgres, anon, authenticated, service_role;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO postgres, anon, authenticated, service_role;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO postgres, anon, authenticated, service_role;

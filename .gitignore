@@ -12,6 +12,7 @@
 /out/
 /build
 /.data/
+/backup.json
 # misc & OS files
 .DS_Store
 *.pem
