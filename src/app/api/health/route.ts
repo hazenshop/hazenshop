@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
+import { syncSupabaseDatabases } from "@/lib/supabaseSync";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -60,6 +61,10 @@ export async function GET(req: NextRequest) {
     localDbStatus.accessible = false;
   }
 
+  // 3. Automatic Daily Mirror Sync between Primary and Backup Supabase
+  const forceSync = req.nextUrl.searchParams.get("sync") === "1";
+  const mirrorSync = await syncSupabaseDatabases({ force: forceSync });
+
   const totalTimeMs = Date.now() - startTime;
 
   return NextResponse.json(
@@ -76,6 +81,7 @@ export async function GET(req: NextRequest) {
         supabase: isSupabaseConfigured
           ? supabaseStatus
           : { configured: false, note: "Running in local JSON fallback mode" },
+        mirrorSync,
         localDisk: localDbStatus,
       },
     },
