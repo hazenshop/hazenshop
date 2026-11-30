@@ -717,11 +717,11 @@ export default function AdminOrdersPage() {
 
       {/* DESKTOP ORDERS TABLE (Shown on md+ screens) */}
       <div className="hidden md:block bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-xl">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs min-w-[750px]">
-            <thead className="bg-slate-950 text-slate-400 uppercase font-bold border-b border-slate-800">
+        <div className="w-full">
+          <table className="w-full text-left text-xs table-fixed">
+            <thead className="bg-slate-950 text-slate-400 uppercase font-bold border-b border-slate-800 text-[11px]">
               <tr>
-                <th className="p-4 w-10 text-center">
+                <th className="p-3 w-10 text-center">
                   <button
                     type="button"
                     onClick={toggleSelectAll}
@@ -734,20 +734,18 @@ export default function AdminOrdersPage() {
                     )}
                   </button>
                 </th>
-                <th className="p-4">Order ID & Date</th>
-                <th className="p-4">Customer & Phone</th>
-                <th className="p-4">Address & Zone</th>
-                <th className="p-4">Items</th>
-                <th className="p-4">Total Amount</th>
-                <th className="p-4">Courier / Tracking</th>
-                <th className="p-4">Status</th>
-                <th className="p-4 text-right">Actions</th>
+                <th className="p-3 w-[115px]">Order & Date</th>
+                <th className="p-3 w-[23%]">Customer & Address</th>
+                <th className="p-3 w-[25%]">Items</th>
+                <th className="p-3 w-[110px]">Total</th>
+                <th className="p-3 w-[155px]">Status & Courier</th>
+                <th className="p-3 w-[156px] text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800 text-slate-200">
               {filteredOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="p-12 text-center text-slate-400">
+                  <td colSpan={7} className="p-12 text-center text-slate-400">
                     <div className="max-w-sm mx-auto space-y-3">
                       <div className="w-12 h-12 rounded-2xl bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
                         <Clock className="w-6 h-6" />
@@ -769,12 +767,12 @@ export default function AdminOrdersPage() {
                   return (
                     <tr
                       key={order.id}
-                      className={`hover:bg-slate-800/40 transition-colors ${
+                      className={`hover:bg-slate-800/40 transition-colors align-top ${
                         selectedIds.includes(order.id) ? "bg-brand-500/5" : ""
                       }`}
                     >
                       {/* Checkbox */}
-                      <td className="p-4 text-center">
+                      <td className="p-3 text-center">
                         <button
                           type="button"
                           onClick={() => toggleSelect(order.id)}
@@ -788,41 +786,43 @@ export default function AdminOrdersPage() {
                         </button>
                       </td>
 
-                      {/* ID */}
-                      <td className="p-4">
-                        <span className="font-mono font-black text-brand-400 block">{order.id}</span>
-                        <span className="text-[10px] text-slate-400">
+                      {/* ID & Date */}
+                      <td className="p-3">
+                        <span className="font-mono font-black text-brand-400 block break-all">
+                          {order.id}
+                        </span>
+                        <span className="text-[10px] text-slate-400 block mt-0.5">
                           {new Date(order.createdAt).toLocaleDateString()}
                         </span>
                       </td>
 
-                      {/* Customer */}
-                      <td className="p-4">
-                        <span className="font-bold block text-white">{order.customerName}</span>
+                      {/* Customer & Address (Stacked & Wrapped) */}
+                      <td className="p-3 break-words">
+                        <span className="font-bold block text-white leading-snug">
+                          {order.customerName}
+                        </span>
                         <a
                           href={`tel:${order.customerPhone}`}
-                          className="text-slate-400 hover:text-brand-400 flex items-center gap-1 mt-0.5"
+                          className="text-brand-400 hover:underline inline-flex items-center gap-1 mt-0.5 font-mono text-[11px]"
                         >
-                          <Phone className="w-3 h-3" />
+                          <Phone className="w-3 h-3 shrink-0" />
                           <span>{order.customerPhone}</span>
                         </a>
-                      </td>
-
-                      {/* Address */}
-                      <td className="p-4 max-w-xs">
-                        <p className="line-clamp-2 text-slate-300">{order.customerAddress}</p>
-                        <span className="text-[10px] text-brand-400/80 uppercase font-bold">
+                        <p className="line-clamp-2 text-slate-300 text-[11px] mt-1 leading-snug break-words">
+                          {order.customerAddress}
+                        </p>
+                        <span className="inline-block mt-1 text-[9.5px] text-brand-400/90 bg-brand-500/10 border border-brand-500/20 px-1.5 py-0.5 rounded uppercase font-bold">
                           {order.deliveryZone.replace("_", " ")}
                         </span>
                       </td>
 
                       {/* Items */}
-                      <td className="p-4 max-w-xs">
+                      <td className="p-3 min-w-0">
                         <div className="space-y-1.5">
                           {order.items.slice(0, 2).map((item, idx) => {
                             const { slug, image } = getProductInfo(item);
                             return (
-                              <div key={idx} className="flex items-center gap-2 group/item">
+                              <div key={idx} className="flex items-start gap-2 group/item">
                                 <div className="relative w-8 h-8 rounded-lg overflow-hidden shrink-0 border border-slate-700 bg-slate-800">
                                   {image ? (
                                     <Image src={image} alt={item.productName} fill className="object-cover" />
@@ -838,21 +838,21 @@ export default function AdminOrdersPage() {
                                       href={`/products/${slug}`}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className="font-bold text-white hover:text-brand-300 transition-colors line-clamp-1 inline-flex items-center gap-1 text-xs"
+                                      className="font-bold text-white hover:text-brand-300 transition-colors line-clamp-2 inline-flex items-center gap-1 text-[11px] leading-snug break-words"
                                       title="Open live product page"
                                     >
-                                      <span className="truncate">{item.productName}</span>
-                                      <ExternalLink className="w-3 h-3 text-brand-400 shrink-0" />
+                                      <span>{item.productName}</span>
+                                      <ExternalLink className="w-2.5 h-2.5 text-brand-400 shrink-0" />
                                     </a>
                                   ) : (
-                                    <span className="font-bold text-white text-xs line-clamp-1">
+                                    <span className="font-bold text-white text-[11px] line-clamp-2 leading-snug break-words">
                                       {item.productName}
                                     </span>
                                   )}
-                                  <div className="flex items-center gap-1.5 text-[10px] text-slate-400">
+                                  <div className="flex flex-wrap items-center gap-1 text-[10px] text-slate-400 mt-0.5">
                                     <span className="font-mono text-brand-400 font-bold">{item.quantity}x</span>
                                     {item.variantName && (
-                                      <span className="bg-slate-800 text-slate-300 px-1 py-0.2 rounded border border-slate-700 truncate max-w-[110px]">
+                                      <span className="bg-slate-800 text-slate-300 px-1 py-0.2 rounded border border-slate-700 truncate max-w-[120px]">
                                         {item.variantName}
                                       </span>
                                     )}
@@ -880,14 +880,14 @@ export default function AdminOrdersPage() {
                               title="Inspect ordered products in modal"
                             >
                               <Eye className="w-3 h-3" />
-                              <span>View Product Details</span>
+                              <span>View Details</span>
                             </button>
                           </div>
                         </div>
                       </td>
 
                       {/* Total */}
-                      <td className="p-4">
+                      <td className="p-3">
                         <span className="font-black text-brand-400 block text-sm">
                           {formatPrice(order.totalAmount)}
                         </span>
@@ -899,24 +899,42 @@ export default function AdminOrdersPage() {
                         <span className="text-[10px] text-slate-400">COD</span>
                       </td>
 
-                      {/* Courier */}
-                      <td className="p-4">
+                      {/* Status & Courier (Stacked) */}
+                      <td className="p-3 space-y-2">
+                        <select
+                          value={order.status}
+                          onChange={(e) => handleStatusChange(order.id, e.target.value as OrderStatus)}
+                          className={`w-full text-[11px] font-bold rounded-xl px-2 py-1.5 border focus:outline-none cursor-pointer ${statusStyle.bg} ${statusStyle.text} ${statusStyle.border}`}
+                        >
+                          <option value="pending" className="bg-slate-900 text-amber-400">Pending</option>
+                          <option value="confirmed" className="bg-slate-900 text-blue-400">Confirmed</option>
+                          <option value="packaging" className="bg-slate-900 text-purple-400">Packaging</option>
+                          <option value="shipped" className="bg-slate-900 text-indigo-400">Shipped</option>
+                          <option value="delivered" className="bg-slate-900 text-emerald-400">Delivered</option>
+                          <option value="cancelled" className="bg-slate-900 text-rose-400">Cancelled</option>
+                          <option value="returned" className="bg-slate-900 text-slate-400">Returned</option>
+                        </select>
+
                         {order.courierName ? (
-                          <div className="space-y-0.5">
-                            <span className="font-bold text-slate-300 block">{order.courierName}</span>
+                          <div className="space-y-0.5 bg-slate-950/70 p-1.5 rounded-lg border border-slate-800">
+                            <span className="font-bold text-slate-300 block text-[10.5px] truncate">
+                              {order.courierName}
+                            </span>
                             {order.trackingCode && (
                               trackingUrl ? (
                                 <a
                                   href={trackingUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="text-[10px] text-brand-400 hover:text-brand-300 font-mono inline-flex items-center gap-1"
+                                  className="text-[10px] text-brand-400 hover:text-brand-300 font-mono inline-flex items-center gap-1 break-all"
                                 >
                                   <span>{order.trackingCode}</span>
-                                  <ExternalLink className="w-2.5 h-2.5" />
+                                  <ExternalLink className="w-2.5 h-2.5 shrink-0" />
                                 </a>
                               ) : (
-                                <span className="text-[10px] text-slate-400 font-mono">{order.trackingCode}</span>
+                                <span className="text-[10px] text-slate-400 font-mono block break-all">
+                                  {order.trackingCode}
+                                </span>
                               )
                             )}
                           </div>
@@ -928,46 +946,29 @@ export default function AdminOrdersPage() {
                               setCourierName("");
                               setTrackingCode("");
                             }}
-                            className="text-[10px] font-bold text-brand-400 bg-brand-500/10 hover:bg-brand-500/20 px-2.5 py-1 rounded-lg border border-brand-500/30 transition-colors min-h-[36px]"
+                            className="w-full text-[10px] font-bold text-brand-400 bg-brand-500/10 hover:bg-brand-500/20 px-2 py-1.5 rounded-lg border border-brand-500/30 transition-colors"
                           >
                             + Assign Courier
                           </button>
                         )}
                       </td>
 
-                      {/* Status Dropdown */}
-                      <td className="p-4">
-                        <select
-                          value={order.status}
-                          onChange={(e) => handleStatusChange(order.id, e.target.value as OrderStatus)}
-                          className={`text-[11px] font-bold rounded-xl px-2.5 py-1.5 border focus:outline-none cursor-pointer ${statusStyle.bg} ${statusStyle.text} ${statusStyle.border}`}
-                        >
-                          <option value="pending" className="bg-slate-900 text-amber-400">Pending</option>
-                          <option value="confirmed" className="bg-slate-900 text-blue-400">Confirmed</option>
-                          <option value="packaging" className="bg-slate-900 text-purple-400">Packaging</option>
-                          <option value="shipped" className="bg-slate-900 text-indigo-400">Shipped</option>
-                          <option value="delivered" className="bg-slate-900 text-emerald-400">Delivered</option>
-                          <option value="cancelled" className="bg-slate-900 text-rose-400">Cancelled</option>
-                          <option value="returned" className="bg-slate-900 text-slate-400">Returned</option>
-                        </select>
-                      </td>
-
-                      {/* Actions */}
-                      <td className="p-4 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
+                      {/* Actions (Wrapped 2-Row Grid) */}
+                      <td className="p-3 text-right">
+                        <div className="flex flex-wrap items-center justify-end gap-1.5 max-w-[148px] ml-auto">
                           <button
                             onClick={() => setSelectedProductsOrder(order)}
                             className="p-2 rounded-lg bg-brand-500/10 hover:bg-brand-500/20 text-brand-400 border border-brand-500/30 transition-colors"
                             title="View Ordered Products & Live Page"
                           >
-                            <Eye className="w-4 h-4" />
+                            <Eye className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => setEditingOrder(order)}
                             className="p-2 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 transition-colors"
                             title="Edit Order & Add Phone Deal Discount"
                           >
-                            <Edit2 className="w-4 h-4" />
+                            <Edit2 className="w-3.5 h-3.5" />
                           </button>
                           <a
                             href={getWhatsAppConfirmationLink(order)}
@@ -976,21 +977,21 @@ export default function AdminOrdersPage() {
                             className="p-2 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 transition-colors"
                             title="1-Click WhatsApp Order Confirmation"
                           >
-                            <MessageCircle className="w-4 h-4" />
+                            <MessageCircle className="w-3.5 h-3.5" />
                           </a>
                           <button
                             onClick={() => setSelectedFraudCheckOrder(order)}
                             className="p-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 transition-colors"
                             title="Check Fraud & Courier Delivery Rate"
                           >
-                            <ShieldAlert className="w-4 h-4" />
+                            <ShieldAlert className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => setSelectedInvoiceOrder(order)}
                             className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-brand-400 hover:text-white transition-colors"
                             title="Print Customer Invoice"
                           >
-                            <Printer className="w-4 h-4" />
+                            <Printer className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => {
@@ -1002,14 +1003,14 @@ export default function AdminOrdersPage() {
                             className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors"
                             title="Update Courier Info"
                           >
-                            <Truck className="w-4 h-4" />
+                            <Truck className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => handleDeleteOrder(order.id)}
                             className="p-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 hover:text-rose-300 transition-colors"
                             title="Delete Order"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       </td>
