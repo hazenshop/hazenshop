@@ -4,7 +4,9 @@ import { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { db } from "@/lib/db";
-import ProductCard from "@/components/product/ProductCard";
+import { getCachedCategories } from "@/lib/queries";
+import InfiniteProductFeed from "@/components/product/InfiniteProductFeed";
+import { getOptimizedImageUrl } from "@/lib/utils";
 import { ArrowLeft } from "lucide-react";
 
 export const revalidate = 0;
@@ -14,7 +16,7 @@ export async function generateMetadata({
 }: {
   params: { slug: string };
 }): Promise<Metadata> {
-  const categories = await db.getCategories();
+  const categories = await getCachedCategories();
   const category = categories.find((c) => c.slug === params.slug);
   if (!category) {
     return { title: "Category Not Found" };
@@ -34,7 +36,7 @@ export async function generateMetadata({
 }
 
 export default async function CategoryDetailPage({ params }: { params: { slug: string } }) {
-  const categories = await db.getCategories();
+  const categories = await getCachedCategories();
   const category = categories.find((c) => c.slug === params.slug);
 
   if (!category) {
@@ -94,7 +96,7 @@ export default async function CategoryDetailPage({ params }: { params: { slug: s
         </div>
 
         <div className="relative w-full md:w-64 aspect-[4/3] rounded-2xl overflow-hidden border border-white/15 shrink-0 shadow-subtle bg-black/20">
-          <Image src={category.image || "/logo.jpg"} alt={category.name} fill className="object-cover" />
+          <Image src={getOptimizedImageUrl(category.image, 600)} alt={category.name} fill priority className="object-cover" />
         </div>
       </div>
 
@@ -105,11 +107,7 @@ export default async function CategoryDetailPage({ params }: { params: { slug: s
           <p className="text-slate-600 text-xs sm:text-sm font-normal">New designs coming soon for {category.name}.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        <InfiniteProductFeed products={products} batchSize={12} />
       )}
     </div>
     </>

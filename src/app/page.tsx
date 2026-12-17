@@ -4,7 +4,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { getCachedCategories, getCachedProducts, getCachedSettings } from "@/lib/queries";
-import ProductCard from "@/components/product/ProductCard";
+import InfiniteProductFeed, { ProductSection } from "@/components/product/InfiniteProductFeed";
 import TrustBadges from "@/components/footer/TrustBadges";
 
 export const revalidate = 0; // Fresh dynamic data
@@ -34,82 +34,47 @@ export default async function HomePage() {
 
   const flashSaleProducts = orderedProducts.filter((p) => p.flashSale);
   const cleanWhatsApp = (settings.whatsappNumber || "01700000000").replace(/[^0-9]/g, "");
-  let renderOrder = 0;
+
+  const sections: ProductSection[] = [];
+
+  if (flashSaleProducts.length > 0) {
+    sections.push({
+      id: "flash-sale",
+      badge: "Flash Deals",
+      subtitle: "সীমিত সময়ের বিশেষ মূল্যছাড়",
+      title: "হট ডিল ও স্পেশাল অফার",
+      variant: "flash",
+      products: flashSaleProducts,
+    });
+  }
+
+  for (const category of orderedCategories) {
+    const catProducts = orderedProducts.filter((p) => p.category === category.slug);
+    if (catProducts.length > 0) {
+      sections.push({
+        id: category.id,
+        badge: "Collection",
+        title: category.name,
+        products: catProducts,
+      });
+    }
+  }
+
+  if (
+    orderedProducts.length > 0 &&
+    orderedCategories.every((c) => orderedProducts.filter((p) => p.category === c.slug).length === 0)
+  ) {
+    sections.push({
+      id: "all-products-fallback",
+      badge: "Featured",
+      title: "সকল পণ্য",
+      products: orderedProducts,
+    });
+  }
 
   return (
     <div className="space-y-10 sm:space-y-14 pb-16 pt-2 sm:pt-4">
-
-      {/* 1. FLASH SALE / LIMITED RELEASE (IF ANY) */}
-      {flashSaleProducts.length > 0 && (
-        <section className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-          <div className="bg-white rounded-3xl p-4 sm:p-8 border border-black/[0.06] shadow-subtle space-y-4">
-            <div className="pb-3 border-b border-slate-100 space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="bg-brand-maroon-700 text-white text-[9px] font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded-full">
-                  Flash Deals
-                </span>
-                <span className="text-xs text-brand-maroon-700 font-medium">
-                  সীমিত সময়ের বিশেষ মূল্যছাড়
-                </span>
-              </div>
-              <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-                হট ডিল ও স্পেশাল অফার
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
-              {flashSaleProducts.map((product) => (
-                <ProductCard key={product.id} product={product} loadOrder={renderOrder++} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* 2. DYNAMIC CATEGORY SHOWCASE SECTIONS */}
-      {orderedCategories.map((category) => {
-        const catProducts = orderedProducts.filter((p) => p.category === category.slug);
-        if (catProducts.length === 0) return null;
-
-        return (
-          <section key={category.id} className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-            <div className="mb-4 sm:mb-6 pb-3 border-b border-black/[0.05]">
-              <span className="text-[10px] font-bold uppercase text-brand-maroon-700 tracking-widest block mb-1">
-                Collection
-              </span>
-              <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-                {category.name}
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
-              {catProducts.map((product) => (
-                <ProductCard key={product.id} product={product} loadOrder={renderOrder++} />
-              ))}
-            </div>
-          </section>
-        );
-      })}
-
-      {/* 3. ALL PRODUCTS FALLBACK IF CATEGORIES HAVE NO PRODUCTS OR EMPTY */}
-      {orderedProducts.length > 0 && orderedCategories.every((c) => orderedProducts.filter((p) => p.category === c.slug).length === 0) && (
-        <section className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-          <div className="mb-4 sm:mb-6 pb-3 border-b border-black/[0.05]">
-            <span className="text-[10px] font-bold uppercase text-brand-maroon-700 tracking-widest block mb-1">
-              Featured
-            </span>
-            <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-              সকল পণ্য
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
-            {orderedProducts.map((product) => (
-              <ProductCard key={product.id} product={product} loadOrder={renderOrder++} />
-            ))}
-          </div>
-        </section>
-      )}
+      {sections.length > 0 && <InfiniteProductFeed sections={sections} batchSize={12} />}
 
       {/* 4. EMPTY CATALOG GRACEFUL STATE */}
       {allProducts.length === 0 && (

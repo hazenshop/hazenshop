@@ -110,7 +110,7 @@ export default function Navbar({
               <span className="font-heading font-extrabold text-lg sm:text-2xl tracking-tight text-brand-dark leading-none">
                 HAZEN SHOP BD
               </span>
-              <span className="text-[8px] sm:text-[9px] font-bold tracking-widest text-slate-400 uppercase mt-0.5">
+              <span className="text-[8px] sm:text-[9px] font-bold tracking-widest text-slate-500 uppercase mt-0.5">
                 hazenshopbd.com
               </span>
             </div>

@@ -59,7 +59,7 @@ export default function ProductCard({
         />
 
         {/* Minimal Badges */}
-        <div className="absolute top-2 left-2 sm:top-3 sm:left-3 flex flex-col gap-1 z-10">
+        <div aria-hidden="true" className="absolute top-2 left-2 sm:top-3 sm:left-3 flex flex-col gap-1 z-10">
           {product.badge && (
             <span className="bg-brand-dark/90 backdrop-blur-md text-white font-medium text-[8px] sm:text-[9px] uppercase tracking-widest px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full border border-white/10 shadow-subtle">
               {product.badge}
@@ -74,7 +74,7 @@ export default function ProductCard({
 
         {/* Low Stock Indicator */}
         {!product.isUnlimitedStock && product.stock <= 5 && product.stock > 0 && product.stock < 9999 && (
-          <div className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 bg-white/95 backdrop-blur-md text-slate-800 text-[8px] sm:text-[9px] font-medium px-2 py-0.5 rounded-full border border-black/5 shadow-subtle flex items-center gap-1">
+          <div aria-hidden="true" className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 bg-white/95 backdrop-blur-md text-slate-800 text-[8px] sm:text-[9px] font-medium px-2 py-0.5 rounded-full border border-black/5 shadow-subtle flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
             <span>{product.stock} left</span>
           </div>
@@ -87,7 +87,7 @@ export default function ProductCard({
         <div>
           {/* Category & Rating */}
           <div className="flex items-center justify-between text-xs mb-1.5 sm:mb-2">
-            <span className="text-slate-400 font-medium truncate uppercase text-[8px] sm:text-[9px] tracking-widest max-w-[65%]">
+            <span className="text-slate-500 font-medium truncate uppercase text-[8px] sm:text-[9px] tracking-widest max-w-[65%]">
               {product.categoryName}
             </span>
             <div className="flex items-center gap-1 text-slate-700 font-semibold text-[10px] sm:text-[11px] shrink-0">
@@ -97,7 +97,11 @@ export default function ProductCard({
           </div>
 
           {/* Title */}
-          <Link href={`/products/${product.slug}`} className="block group-hover:text-brand-700 transition-colors">
+          <Link
+            href={`/products/${product.slug}`}
+            prefetch={false}
+            className="block group-hover:text-brand-700 transition-colors"
+          >
             <h3 className="font-heading font-semibold text-slate-900 text-xs sm:text-base leading-snug line-clamp-2 mb-1.5 sm:mb-2">
               {product.name}
             </h3>
@@ -111,7 +115,7 @@ export default function ProductCard({
               {formatPrice(effectivePrice)}
             </span>
             {product.salePrice && (
-              <span className="text-[11px] sm:text-xs text-slate-400 line-through font-normal">
+              <span className="text-[11px] sm:text-xs text-slate-500 line-through font-normal">
                 {formatPrice(product.price)}
               </span>
             )}
@@ -123,7 +127,7 @@ export default function ProductCard({
               type="button"
               onClick={handleQuickAdd}
               className="w-full bg-slate-50 hover:bg-slate-100 active:bg-slate-200 text-slate-800 font-bold text-[10px] sm:text-xs py-2 px-1 sm:px-2 rounded-full transition-all flex items-center justify-center gap-1 border border-slate-200 active:scale-95 min-h-[38px] sm:min-h-[40px] whitespace-nowrap cursor-pointer z-10"
-              aria-label={`Add ${product.name} to bag`}
+              aria-label={`ব্যাগ - ${product.name}`}
             >
               <ShoppingBag className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-brand-maroon-700 shrink-0" />
               <span className="truncate">ব্যাগ</span>
@@ -133,7 +137,7 @@ export default function ProductCard({
               type="button"
               onClick={handleQuickOrder}
               className="w-full bg-brand-maroon-700 hover:bg-brand-maroon-800 active:bg-brand-maroon-900 text-white font-extrabold text-[10px] sm:text-xs py-2 px-1 sm:px-2 rounded-full transition-all shadow-subtle hover:shadow-card flex items-center justify-center gap-0.5 sm:gap-1 active:scale-95 min-h-[38px] sm:min-h-[40px] whitespace-nowrap cursor-pointer z-10"
-              aria-label={`Order ${product.name} now`}
+              aria-label={`অর্ডার - ${product.name}`}
             >
               <span className="truncate">অর্ডার</span>
               <ArrowRight className="w-3 h-3 text-brand-gold-300 shrink-0" />

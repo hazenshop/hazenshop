@@ -2,8 +2,9 @@ import React from "react";
 import { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/lib/db";
-import ProductCard from "@/components/product/ProductCard";
-import { Sparkles, Filter } from "lucide-react";
+import { getCachedCategories } from "@/lib/queries";
+import InfiniteProductFeed from "@/components/product/InfiniteProductFeed";
+import { Sparkles } from "lucide-react";
 
 export const revalidate = 0;
 
@@ -12,7 +13,7 @@ export async function generateMetadata({
 }: {
   searchParams: { category?: string; filter?: string; search?: string };
 }): Promise<Metadata> {
-  const categories = await db.getCategories();
+  const categories = await getCachedCategories();
   const currentCategory = categories.find((c) => c.slug === searchParams.category);
 
   if (currentCategory) {
@@ -40,7 +41,7 @@ export default async function ProductsPage({
 }: {
   searchParams: { category?: string; filter?: string; search?: string; sort?: string };
 }) {
-  const categories = await db.getCategories();
+  const categories = await getCachedCategories();
   let products = await db.getProducts({
     category: searchParams.category,
     search: searchParams.search,
@@ -115,11 +116,7 @@ export default async function ProductsPage({
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        <InfiniteProductFeed products={products} batchSize={12} />
       )}
     </div>
   );
