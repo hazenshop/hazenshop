@@ -1,11 +1,16 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ShoppingBag, Star, ArrowRight } from "lucide-react";
 import { Product } from "@/lib/types";
-import { formatPrice, calculateDiscountPercentage, getOptimizedImageUrl } from "@/lib/utils";
+import {
+  formatPrice,
+  calculateDiscountPercentage,
+  getOptimizedImageUrl,
+  getFallbackImageUrl,
+} from "@/lib/utils";
 import { useCart } from "@/context/CartContext";
 import { useToast } from "@/context/ToastContext";
 
@@ -36,6 +41,12 @@ export default function ProductCard({
 
   const isTopPriority = loadOrder !== undefined && loadOrder < 4;
   const isSecondRow = loadOrder !== undefined && loadOrder >= 4 && loadOrder < 8;
+  const primaryImg = getOptimizedImageUrl(product.images[0], 600);
+  const [imgSrc, setImgSrc] = useState(primaryImg);
+
+  useEffect(() => {
+    setImgSrc(primaryImg);
+  }, [primaryImg]);
 
   return (
     <div className="group relative bg-white rounded-2xl border border-black/[0.06] shadow-subtle hover:shadow-card-hover transition-all duration-500 flex flex-col overflow-hidden hover:-translate-y-1">
@@ -47,13 +58,17 @@ export default function ProductCard({
         aria-label={`Quick order ${product.name}`}
       >
         <Image
-          src={getOptimizedImageUrl(product.images[0], 600)}
+          src={imgSrc}
           alt={product.name}
           fill
           priority={isTopPriority}
           loading={isTopPriority ? undefined : isSecondRow ? "eager" : "lazy"}
           fetchPriority={isTopPriority ? "high" : isSecondRow ? "auto" : "low"}
           decoding="async"
+          onError={() => {
+            const next = getFallbackImageUrl(imgSrc);
+            if (next !== imgSrc) setImgSrc(next);
+          }}
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
           className="object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
         />

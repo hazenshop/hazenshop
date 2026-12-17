@@ -188,3 +188,17 @@ export function getOptimizedImageUrl(url?: string, width: number = 600): string 
 
   return url;
 }
+
+/**
+ * Returns backup Supabase Storage URL when primary storage hits quota,
+ * or /logo.jpg as final fallback (e.g. disabled Cloudinary URL).
+ */
+export function getFallbackImageUrl(failedUrl: string): string {
+  const primary = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").trim().replace(/\/+$/, "");
+  const backup = (process.env.NEXT_PUBLIC_SUPABASE_URL_BACKUP || "").trim().replace(/\/+$/, "");
+
+  if (primary && backup && primary !== backup && failedUrl.startsWith(primary)) {
+    return backup + failedUrl.slice(primary.length);
+  }
+  return "/logo.jpg";
+}

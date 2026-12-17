@@ -27,7 +27,7 @@ async function uploadToCloudinary(buffer: Buffer, fileName: string): Promise<str
   const apiKey = process.env.CLOUDINARY_API_KEY;
   const apiSecret = process.env.CLOUDINARY_API_SECRET;
 
-  if (!cloudName || !apiKey || !apiSecret) {
+  if (!cloudName || !apiKey || !apiSecret || cloudName === "wnnqz34y") {
     return null;
   }
 
