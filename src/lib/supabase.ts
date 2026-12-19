@@ -31,9 +31,29 @@ const hasBackup = Boolean(
 
 export const isSupabaseConfigured = hasPrimary || hasBackup;
 
-// Remember when primary is quota-restricted or down so reads go straight to backup without delay
+// Remember when primary or backup is quota-restricted or down so reads & storage URLs route to the healthy host
 let primaryUnhealthyUntil = 0;
+let backupUnhealthyUntil = 0;
 const COOLDOWN_MS = 5 * 60 * 1000; // 5 minutes
+
+export function resolveStorageUrl(url?: string): string {
+  if (!url) return "";
+  if (url.includes("res.cloudinary.com/wnnqz34y/")) return "";
+
+  if (hasPrimary && hasBackup && primaryUrl !== backupUrl) {
+    const now = Date.now();
+    const primaryDown = now < primaryUnhealthyUntil;
+    const backupDown = now < backupUnhealthyUntil;
+
+    if (primaryDown && !backupDown && url.startsWith(`${primaryUrl}/storage/`)) {
+      return backupUrl + url.slice(primaryUrl.length);
+    }
+    if (backupDown && !primaryDown && url.startsWith(`${backupUrl}/storage/`)) {
+      return primaryUrl + url.slice(backupUrl.length);
+    }
+  }
+  return url;
+}
 
 async function isQuotaOrServerError(res: Response): Promise<boolean> {
   if (res.status >= 500 || res.status === 402 || res.status === 429) return true;
@@ -111,14 +131,26 @@ function createDualSupabaseFetch(
         }
         if (first.label === "PRIMARY") {
           primaryUnhealthyUntil = Date.now() + COOLDOWN_MS;
+        } else {
+          backupUnhealthyUntil = Date.now() + COOLDOWN_MS;
         }
       } catch {
         if (first.label === "PRIMARY") {
           primaryUnhealthyUntil = Date.now() + COOLDOWN_MS;
+        } else {
+          backupUnhealthyUntil = Date.now() + COOLDOWN_MS;
         }
       }
 
-      return executeForTarget(second.url, second.key);
+      const res2 = await executeForTarget(second.url, second.key);
+      if (await isQuotaOrServerError(res2)) {
+        if (second.label === "PRIMARY") {
+          primaryUnhealthyUntil = Date.now() + COOLDOWN_MS;
+        } else {
+          backupUnhealthyUntil = Date.now() + COOLDOWN_MS;
+        }
+      }
+      return res2;
     }
 
     // Write operation (POST / PATCH / PUT / DELETE): Dual-write to both Primary & Backup in parallel
@@ -133,12 +165,18 @@ function createDualSupabaseFetch(
       backupResult.status === "fulfilled" ? backupResult.value : null;
 
     if (primaryRes && !(await isQuotaOrServerError(primaryRes))) {
+      if (backupRes && (await isQuotaOrServerError(backupRes))) {
+        backupUnhealthyUntil = Date.now() + COOLDOWN_MS;
+      }
       return primaryRes;
     }
     if (primaryRes) {
       primaryUnhealthyUntil = Date.now() + COOLDOWN_MS;
     }
     if (backupRes) {
+      if (await isQuotaOrServerError(backupRes)) {
+        backupUnhealthyUntil = Date.now() + COOLDOWN_MS;
+      }
       return backupRes;
     }
     if (primaryRes) {

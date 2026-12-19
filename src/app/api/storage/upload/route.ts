@@ -4,7 +4,7 @@ import fs from "fs";
 import crypto from "crypto";
 import { db } from "@/lib/db";
 import { MediaItem } from "@/lib/types";
-import { isSupabaseConfigured, supabaseAdmin, supabase } from "@/lib/supabase";
+import { isSupabaseConfigured, resolveStorageUrl, supabaseAdmin, supabase } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -130,7 +130,7 @@ export async function POST(req: NextRequest) {
             .getPublicUrl(fileName);
           
           if (data?.publicUrl) {
-            publicUrl = data.publicUrl;
+            publicUrl = resolveStorageUrl(data.publicUrl) || data.publicUrl;
           }
         } else {
           console.error("Supabase storage upload error, falling back to local:", uploadError);

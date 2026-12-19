@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import crypto from "crypto";
-import { isSupabaseConfigured, supabase, supabaseAdmin } from "./supabase";
+import { isSupabaseConfigured, resolveStorageUrl, supabase, supabaseAdmin } from "./supabase";
 import { Category, Order, Product, SiteSettings, OrderStatus, MediaItem } from "./types";
 import {
   initialCategories,
@@ -109,6 +109,30 @@ let cachedOrders: Order[] = readJsonFile("orders.json", initialOrders);
 let cachedSettings: SiteSettings = readJsonFile("settings.json", initialSiteSettings);
 let cachedMedia: MediaItem[] = readJsonFile("media.json", []);
 
+function normalizeProduct(p: Product): Product {
+  return {
+    ...p,
+    images: (p.images || []).map((u) => resolveStorageUrl(u)).filter(Boolean),
+  };
+}
+
+function normalizeCategory(c: Category): Category {
+  return {
+    ...c,
+    image: resolveStorageUrl(c.image) || "/logo.jpg",
+  };
+}
+
+function normalizeOrder(o: Order): Order {
+  return {
+    ...o,
+    items: (o.items || []).map((it) => ({
+      ...it,
+      productImage: resolveStorageUrl(it.productImage),
+    })),
+  };
+}
+
 export const db = {
 
   // PRODUCTS
@@ -149,7 +173,7 @@ export const db = {
             seoTitle: item.seo_title || item.name,
             seoDescription: item.seo_description || item.short_description || item.name,
             createdAt: item.created_at,
-          }));
+          })).map(normalizeProduct);
         }
       } catch (err) {
         console.warn("Supabase getProducts warning, using local fallback:", err);
@@ -177,7 +201,7 @@ export const db = {
           p.categoryName.toLowerCase().includes(q)
       );
     }
-    return result;
+    return result.map(normalizeProduct);
   },
 
   async getProductBySlug(slug: string): Promise<Product | null> {
@@ -190,7 +214,7 @@ export const db = {
           .limit(1)
           .maybeSingle();
         if (!error && data) {
-          return {
+          return normalizeProduct({
             id: data.id,
             sku: data.sku || data.id,
             slug: data.slug,
@@ -216,7 +240,7 @@ export const db = {
             seoTitle: data.seo_title || data.name,
             seoDescription: data.seo_description || data.short_description || data.name,
             createdAt: data.created_at,
-          };
+          });
         }
       } catch (err) {
         console.warn("Supabase getProductBySlug error:", err);
@@ -225,7 +249,7 @@ export const db = {
 
     cachedProducts = readJsonFile("products.json", cachedProducts);
     const item = cachedProducts.find((p) => p.slug === slug || p.id === slug || p.sku === slug);
-    return item || null;
+    return item ? normalizeProduct(item) : null;
   },
 
   async createProduct(product: Omit<Product, "id" | "createdAt">): Promise<Product> {
@@ -499,14 +523,14 @@ export const db = {
             featured: c.featured ?? true,
             productCount: c.product_count || 0,
             createdAt: c.created_at || new Date().toISOString(),
-          }));
+          })).map(normalizeCategory);
         }
       } catch (err) {
         console.warn("Supabase getCategories error:", err);
       }
     }
     cachedCategories = readJsonFile("categories.json", cachedCategories);
-    return cachedCategories;
+    return cachedCategories.map(normalizeCategory);
   },
 
   async getCategoryById(id: string): Promise<Category | null> {
@@ -519,7 +543,7 @@ export const db = {
           .maybeSingle();
 
         if (!error && data) {
-          return {
+          return normalizeCategory({
             id: data.id,
             slug: data.slug,
             name: data.name,
@@ -528,7 +552,7 @@ export const db = {
             featured: data.featured ?? true,
             productCount: data.product_count || 0,
             createdAt: data.created_at || new Date().toISOString(),
-          };
+          });
         }
       } catch (err) {
         console.warn("Supabase getCategoryById warning:", err);
@@ -537,7 +561,7 @@ export const db = {
 
     cachedCategories = readJsonFile("categories.json", cachedCategories);
     const item = cachedCategories.find((c) => c.id === id || c.slug === id);
-    return item || null;
+    return item ? normalizeCategory(item) : null;
   },
 
   async createCategory(category: Omit<Category, "id" | "createdAt">): Promise<Category> {
@@ -699,7 +723,7 @@ export const db = {
             trackingCode: o.tracking_code,
             createdAt: o.created_at,
             updatedAt: o.updated_at,
-          }));
+          })).map(normalizeOrder);
         }
       } catch (err) {
         console.warn("Supabase getOrders error:", err);
@@ -720,7 +744,7 @@ export const db = {
           o.customerName.toLowerCase().includes(q)
       );
     }
-    return result;
+    return result.map(normalizeOrder);
   },
 
   async getOrderById(id: string): Promise<Order | null> {
@@ -728,7 +752,7 @@ export const db = {
       try {
         const { data, error } = await dbClient.from("orders").select("*").eq("id", id).maybeSingle();
         if (!error && data) {
-          return {
+          return normalizeOrder({
             id: data.id,
             customerName: data.customer_name,
             customerPhone: data.customer_phone,
@@ -747,7 +771,7 @@ export const db = {
             trackingCode: data.tracking_code,
             createdAt: data.created_at,
             updatedAt: data.updated_at,
-          };
+          });
         }
       } catch (err) {
         console.warn("Supabase getOrderById error:", err);
@@ -757,7 +781,7 @@ export const db = {
     cachedOrders = readJsonFile("orders.json", cachedOrders);
     const cleanId = id.trim().toUpperCase();
     const order = cachedOrders.find((o) => o.id.toUpperCase() === cleanId);
-    return order || null;
+    return order ? normalizeOrder(order) : null;
   },
 
   async getOrdersByPhone(phone: string): Promise<Order[]> {
@@ -770,7 +794,7 @@ export const db = {
           .ilike("customer_phone", `%${cleanPhone}%`)
           .order("created_at", { ascending: false });
         if (data) {
-          return data.map((o) => ({
+          return data.map((o) => normalizeOrder({
             id: o.id,
             customerName: o.customer_name,
             customerPhone: o.customer_phone,
@@ -797,10 +821,12 @@ export const db = {
     }
 
     cachedOrders = readJsonFile("orders.json", cachedOrders);
-    return cachedOrders.filter((o) => {
-      const orderPhone = o.customerPhone.replace(/[^0-9]/g, "");
-      return orderPhone.includes(cleanPhone) || cleanPhone.includes(orderPhone);
-    });
+    return cachedOrders
+      .filter((o) => {
+        const orderPhone = o.customerPhone.replace(/[^0-9]/g, "");
+        return orderPhone.includes(cleanPhone) || cleanPhone.includes(orderPhone);
+      })
+      .map(normalizeOrder);
   },
 
   async createOrder(orderData: Omit<Order, "createdAt" | "updatedAt">): Promise<Order> {
@@ -941,7 +967,7 @@ export const db = {
           }
           writeJsonFile("orders.json", cachedOrders);
 
-          return updatedOrder;
+          return normalizeOrder(updatedOrder);
         }
       } catch (err) {
         console.warn("Supabase updateOrderStatus error:", err);
@@ -994,7 +1020,7 @@ export const db = {
       }
     }
 
-    return cachedOrders[idx];
+    return normalizeOrder(cachedOrders[idx]);
   },
 
   async updateOrder(
@@ -1089,7 +1115,7 @@ export const db = {
     }
     writeJsonFile("orders.json", cachedOrders);
 
-    return mergedOrder;
+    return normalizeOrder(mergedOrder);
   },
 
   async deleteOrder(id: string): Promise<boolean> {
@@ -1367,7 +1393,10 @@ export const db = {
       writeJsonFile("media.json", cachedMedia);
     }
 
-    return cachedMedia;
+    return cachedMedia.map((m) => ({
+      ...m,
+      url: resolveStorageUrl(m.url) || m.url,
+    }));
   },
 
   async createMediaItem(item: MediaItem): Promise<MediaItem> {

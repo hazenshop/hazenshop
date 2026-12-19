@@ -194,11 +194,21 @@ export function getOptimizedImageUrl(url?: string, width: number = 600): string 
  * or /logo.jpg as final fallback (e.g. disabled Cloudinary URL).
  */
 export function getFallbackImageUrl(failedUrl: string): string {
+  if (!failedUrl || failedUrl === "/logo.jpg" || failedUrl.includes("fb=1")) {
+    return "/logo.jpg";
+  }
   const primary = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").trim().replace(/\/+$/, "");
   const backup = (process.env.NEXT_PUBLIC_SUPABASE_URL_BACKUP || "").trim().replace(/\/+$/, "");
 
-  if (primary && backup && primary !== backup && failedUrl.startsWith(primary)) {
-    return backup + failedUrl.slice(primary.length);
+  if (primary && backup && primary !== backup) {
+    if (failedUrl.startsWith(primary)) {
+      const sep = failedUrl.includes("?") ? "&" : "?";
+      return `${backup}${failedUrl.slice(primary.length)}${sep}fb=1`;
+    }
+    if (failedUrl.startsWith(backup)) {
+      const sep = failedUrl.includes("?") ? "&" : "?";
+      return `${primary}${failedUrl.slice(backup.length)}${sep}fb=1`;
+    }
   }
   return "/logo.jpg";
 }
