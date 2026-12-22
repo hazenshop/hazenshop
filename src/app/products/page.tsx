@@ -1,12 +1,11 @@
 import React from "react";
 import { Metadata } from "next";
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { getCachedCategories } from "@/lib/queries";
+import { getCachedCategories, getCachedProducts } from "@/lib/queries";
 import InfiniteProductFeed from "@/components/product/InfiniteProductFeed";
 import { Sparkles } from "lucide-react";
 
-export const revalidate = 0;
+export const revalidate = 3600;
 
 export async function generateMetadata({
   searchParams,
@@ -41,11 +40,23 @@ export default async function ProductsPage({
 }: {
   searchParams: { category?: string; filter?: string; search?: string; sort?: string };
 }) {
-  const categories = await getCachedCategories();
-  let products = await db.getProducts({
-    category: searchParams.category,
-    search: searchParams.search,
-    flashSale: searchParams.filter === "flashSale" ? true : undefined,
+  const [categories, allProducts] = await Promise.all([
+    getCachedCategories(),
+    getCachedProducts(),
+  ]);
+  const products = allProducts.filter((p) => {
+    if (searchParams.category && p.category !== searchParams.category) return false;
+    if (searchParams.filter === "flashSale" && !p.flashSale) return false;
+    if (searchParams.search) {
+      const q = searchParams.search.toLowerCase();
+      return (
+        p.name.toLowerCase().includes(q) ||
+        (p.sku && p.sku.toLowerCase().includes(q)) ||
+        p.shortDescription.toLowerCase().includes(q) ||
+        p.categoryName.toLowerCase().includes(q)
+      );
+    }
+    return true;
   });
 
   // Sorting

@@ -3,13 +3,12 @@ import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { db } from "@/lib/db";
-import { getCachedCategories } from "@/lib/queries";
+import { getCachedCategories, getCachedProducts } from "@/lib/queries";
 import InfiniteProductFeed from "@/components/product/InfiniteProductFeed";
 import { getOptimizedImageUrl } from "@/lib/utils";
 import { ArrowLeft } from "lucide-react";
 
-export const revalidate = 0;
+export const revalidate = 3600;
 
 export async function generateMetadata({
   params,
@@ -43,7 +42,8 @@ export default async function CategoryDetailPage({ params }: { params: { slug: s
     notFound();
   }
 
-  const products = await db.getProducts({ category: category.slug });
+  const allProducts = await getCachedProducts();
+  const products = allProducts.filter((p) => p.category === category.slug);
 
   // Schema.org BreadcrumbList
   const jsonLd = {

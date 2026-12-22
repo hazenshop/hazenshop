@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { revalidateCatalog } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -38,6 +39,7 @@ export async function POST(req: NextRequest) {
       price: Number(body.price),
       salePrice: body.salePrice !== undefined && body.salePrice !== null && body.salePrice !== "" ? Number(body.salePrice) : undefined,
     });
+    revalidateCatalog();
     return NextResponse.json({ success: true, product: created }, { status: 201 });
   } catch (error: any) {
     console.error("Error creating product:", error);

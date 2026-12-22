@@ -1,17 +1,21 @@
 import React from "react";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
-import { db } from "@/lib/db";
+import {
+  getCachedProductBySlug,
+  getCachedProducts,
+  getCachedSettings,
+} from "@/lib/queries";
 import ProductDetailClient from "@/components/product/ProductDetailClient";
 
-export const revalidate = 0;
+export const revalidate = 3600;
 
 export async function generateMetadata({
   params,
 }: {
   params: { slug: string };
 }): Promise<Metadata> {
-  const product = await db.getProductBySlug(params.slug);
+  const product = await getCachedProductBySlug(params.slug);
   if (!product) {
     return { title: "Product Not Found" };
   }
@@ -32,15 +36,19 @@ export default async function ProductDetailPage({
 }: {
   params: { slug: string };
 }) {
-  const product = await db.getProductBySlug(params.slug);
+  const [product, settings, allProducts] = await Promise.all([
+    getCachedProductBySlug(params.slug),
+    getCachedSettings(),
+    getCachedProducts(),
+  ]);
 
   if (!product) {
     notFound();
   }
 
-  const settings = await db.getSettings();
-  const allProducts = await db.getProducts({ category: product.category });
-  const relatedProducts = allProducts.filter((p) => p.id !== product.id).slice(0, 4);
+  const relatedProducts = allProducts
+    .filter((p) => p.category === product.category && p.id !== product.id)
+    .slice(0, 4);
 
   // Google Merchant / Schema.org Product Structured Data
   const jsonLd = {

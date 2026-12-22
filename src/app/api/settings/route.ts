@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
+import { revalidateCatalog } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -18,11 +18,7 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const updated = await db.updateSettings(body);
-    try {
-      revalidatePath("/", "layout");
-    } catch (e) {
-      // ignore
-    }
+    revalidateCatalog();
     return NextResponse.json({ success: true, settings: updated });
   } catch (error) {
     return NextResponse.json({ error: "Failed to update settings" }, { status: 500 });

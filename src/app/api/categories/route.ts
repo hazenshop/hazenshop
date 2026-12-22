@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { revalidateCatalog } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -20,6 +21,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Name and slug are required" }, { status: 400 });
     }
     const created = await db.createCategory(body);
+    revalidateCatalog();
     return NextResponse.json({ success: true, category: created }, { status: 201 });
   } catch (error) {
     return NextResponse.json({ error: "Failed to create category" }, { status: 500 });

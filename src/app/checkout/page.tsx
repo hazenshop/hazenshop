@@ -67,10 +67,10 @@ export default function CheckoutPage() {
   const appliedDeliveryFee = isFreeDelivery ? 0 : deliveryFee;
   const grandTotal = subtotal + appliedDeliveryFee;
 
-  // Capture incomplete checkout draft in background when phone is entered
+  // Capture incomplete checkout draft in background when a valid 11-digit BD mobile phone is entered
   useEffect(() => {
     const cleanPhone = customerPhone.replace(/[^0-9]/g, "");
-    if (cleanPhone.length >= 11 && cart.length > 0) {
+    if (/^01[3-9]\d{8}$/.test(cleanPhone) && cart.length > 0) {
       const timer = setTimeout(() => {
         fetch("/api/orders/draft", {
           method: "POST",
@@ -88,7 +88,7 @@ export default function CheckoutPage() {
             items: cart,
           }),
         }).catch(() => {});
-      }, 1000);
+      }, 2500);
       return () => clearTimeout(timer);
     }
   }, [customerPhone, customerName, customerAddress, deliveryZone, grandTotal, cart, subtotal, appliedDeliveryFee, draftOrderId]);

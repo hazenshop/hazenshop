@@ -7,7 +7,7 @@ import { getCachedCategories, getCachedProducts, getCachedSettings } from "@/lib
 import InfiniteProductFeed, { ProductSection } from "@/components/product/InfiniteProductFeed";
 import TrustBadges from "@/components/footer/TrustBadges";
 
-export const revalidate = 0; // Fresh dynamic data
+export const revalidate = 3600; // ISR cached for 1h, purged instantly on admin edits
 
 export default async function HomePage() {
   const [settings, categories, allProducts] = await Promise.all([
