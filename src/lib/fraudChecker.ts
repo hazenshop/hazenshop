@@ -32,7 +32,7 @@ export async function fetchSmSoftFraudStats(
   breakdown: CourierDeliveryStats[];
   usage?: { todayUsed: number; dailyLimit: number };
 } | null> {
-  const apiKey = (process.env.SMSOFT_API_KEY || "5c09dcbde9eabb0bad82e82d5e553e336c2ce7f1c0558d76d9d7fac61aceb1da").trim();
+  const apiKey = (process.env.SMSOFT_API_KEY || "").trim();
   const baseUrl = (process.env.SMSOFT_BASE_URL || "https://smsoft.net/fraud/api/v1/check").trim();
 
   if (!apiKey) {

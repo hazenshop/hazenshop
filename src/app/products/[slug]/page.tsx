@@ -5,6 +5,7 @@ import {
   getCachedProductBySlug,
   getCachedProducts,
   getCachedSettings,
+  toPublicSettings,
 } from "@/lib/queries";
 import ProductDetailClient from "@/components/product/ProductDetailClient";
 
@@ -120,7 +121,7 @@ export default async function ProductDetailPage({
       />
       <ProductDetailClient
         product={product}
-        settings={settings}
+        settings={toPublicSettings(settings)}
         relatedProducts={relatedProducts}
       />
     </>

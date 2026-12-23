@@ -7,7 +7,7 @@ import StorefrontShell from "@/components/layout/StorefrontShell";
 import FacebookPixel from "@/components/analytics/FacebookPixel";
 import GoogleTagManager from "@/components/analytics/GoogleTagManager";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
-import { getCachedCategories, getCachedSettings } from "@/lib/queries";
+import { getCachedCategories, getCachedSettings, toPublicSettings } from "@/lib/queries";
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -91,7 +91,7 @@ export default async function RootLayout({
         ) : null}
         <CartProvider>
           <ToastProvider>
-            <StorefrontShell settings={settings} categories={categories}>
+            <StorefrontShell settings={toPublicSettings(settings)} categories={categories}>
               {children}
             </StorefrontShell>
           </ToastProvider>

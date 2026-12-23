@@ -2,6 +2,27 @@ import { cache } from "react";
 import { revalidatePath, revalidateTag, unstable_cache } from "next/cache";
 import { db } from "./db";
 import { resolveStorageUrl } from "./supabase";
+import { SiteSettings } from "./types";
+
+/**
+ * Strips private admin/API credentials before passing SiteSettings to Client Components
+ * so secrets are never serialized into public HTML/RSC payloads.
+ */
+export function toPublicSettings(settings: SiteSettings): SiteSettings {
+  return {
+    ...settings,
+    facebookAccessToken: "",
+    steadfastApiKey: "",
+    steadfastSecretKey: "",
+    pathaoClientId: "",
+    pathaoClientSecret: "",
+    pathaoUsername: "",
+    pathaoPassword: "",
+    telegramBotToken: "",
+    telegramChatId: "",
+    blacklistedPhones: [],
+  };
+}
 
 const fetchCachedSettings = unstable_cache(
   async () => db.getSettings(),
