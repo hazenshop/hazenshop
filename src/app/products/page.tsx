@@ -10,10 +10,11 @@ export const revalidate = 3600;
 export async function generateMetadata({
   searchParams,
 }: {
-  searchParams: { category?: string; filter?: string; search?: string };
+  searchParams: Promise<{ category?: string; filter?: string; search?: string }>;
 }): Promise<Metadata> {
+  const sp = await searchParams;
   const categories = await getCachedCategories();
-  const currentCategory = categories.find((c) => c.slug === searchParams.category);
+  const currentCategory = categories.find((c) => c.slug === sp.category);
 
   if (currentCategory) {
     return {
@@ -22,10 +23,10 @@ export async function generateMetadata({
     };
   }
 
-  if (searchParams.search) {
+  if (sp.search) {
     return {
-      title: `Search: "${searchParams.search}" | HAZENSHOP BD`,
-      description: `Browse product results for "${searchParams.search}" on HAZENSHOP BD.`,
+      title: `Search: "${sp.search}" | HAZENSHOP BD`,
+      description: `Browse product results for "${sp.search}" on HAZENSHOP BD.`,
     };
   }
 
@@ -38,17 +39,18 @@ export async function generateMetadata({
 export default async function ProductsPage({
   searchParams,
 }: {
-  searchParams: { category?: string; filter?: string; search?: string; sort?: string };
+  searchParams: Promise<{ category?: string; filter?: string; search?: string; sort?: string }>;
 }) {
+  const sp = await searchParams;
   const [categories, allProducts] = await Promise.all([
     getCachedCategories(),
     getCachedProducts(),
   ]);
   const products = allProducts.filter((p) => {
-    if (searchParams.category && p.category !== searchParams.category) return false;
-    if (searchParams.filter === "flashSale" && !p.flashSale) return false;
-    if (searchParams.search) {
-      const q = searchParams.search.toLowerCase();
+    if (sp.category && p.category !== sp.category) return false;
+    if (sp.filter === "flashSale" && !p.flashSale) return false;
+    if (sp.search) {
+      const q = sp.search.toLowerCase();
       return (
         p.name.toLowerCase().includes(q) ||
         (p.sku && p.sku.toLowerCase().includes(q)) ||
@@ -60,15 +62,15 @@ export default async function ProductsPage({
   });
 
   // Sorting
-  if (searchParams.sort === "price-low") {
+  if (sp.sort === "price-low") {
     products.sort((a, b) => (a.salePrice ?? a.price) - (b.salePrice ?? b.price));
-  } else if (searchParams.sort === "price-high") {
+  } else if (sp.sort === "price-high") {
     products.sort((a, b) => (b.salePrice ?? b.price) - (a.salePrice ?? a.price));
-  } else if (searchParams.sort === "rating") {
+  } else if (sp.sort === "rating") {
     products.sort((a, b) => b.rating - a.rating);
   }
 
-  const currentCategory = categories.find((c) => c.slug === searchParams.category);
+  const currentCategory = categories.find((c) => c.slug === sp.category);
 
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8 pb-16">
@@ -80,7 +82,7 @@ export default async function ProductsPage({
             <span>Curated Collections</span>
           </div>
           <h1 className="font-heading text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            {currentCategory ? currentCategory.name : searchParams.search ? `Search results for "${searchParams.search}"` : "সকল কালেকশন"}
+            {currentCategory ? currentCategory.name : sp.search ? `Search results for "${sp.search}"` : "সকল কালেকশন"}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 font-normal mt-1">
             {products.length}টি প্রিমিয়াম পণ্য রয়েছে • পুরো বাংলাদেশে ১০০% ক্যাশ অন ডেলিভারি
@@ -92,7 +94,7 @@ export default async function ProductsPage({
           <Link
             href="/products"
             className={`px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 min-h-[38px] flex items-center ${
-              !searchParams.category
+              !sp.category
                 ? "bg-brand-maroon-700 text-white shadow-card ring-2 ring-brand-maroon-700/20"
                 : "bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200"
             }`}
@@ -104,7 +106,7 @@ export default async function ProductsPage({
               key={c.id}
               href={`/products?category=${c.slug}`}
               className={`px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 min-h-[38px] flex items-center ${
-                searchParams.category === c.slug
+                sp.category === c.slug
                   ? "bg-brand-maroon-700 text-white shadow-card ring-2 ring-brand-maroon-700/20"
                   : "bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200"
               }`}

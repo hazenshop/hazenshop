@@ -13,9 +13,10 @@ export const revalidate = 3600;
 export async function generateMetadata({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const product = await getCachedProductBySlug(params.slug);
+  const { slug } = await params;
+  const product = await getCachedProductBySlug(slug);
   if (!product) {
     return { title: "Product Not Found" };
   }
@@ -34,10 +35,11 @@ export async function generateMetadata({
 export default async function ProductDetailPage({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }) {
+  const { slug } = await params;
   const [product, settings, allProducts] = await Promise.all([
-    getCachedProductBySlug(params.slug),
+    getCachedProductBySlug(slug),
     getCachedSettings(),
     getCachedProducts(),
   ]);

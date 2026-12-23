@@ -8,10 +8,11 @@ export const revalidate = 0;
 export default async function EditProductPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
+  const { id } = await params;
   const [product, categories] = await Promise.all([
-    db.getProductBySlug(params.id),
+    db.getProductBySlug(id),
     db.getCategories(),
   ]);
 

@@ -4,9 +4,10 @@ import { db } from "@/lib/db";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const order = await db.getOrderById(params.id);
+    const { id } = await params;
+    const order = await db.getOrderById(id);
     if (!order) {
       return NextResponse.json({ error: "Order not found" }, { status: 404 });
     }
@@ -16,8 +17,9 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
   }
 }
 
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params;
     const body = await req.json();
 
     const isFullOrderEdit =
@@ -34,14 +36,14 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
       if (Array.isArray(body.items) && body.items.length === 0) {
         return NextResponse.json({ error: "Order must contain at least one item." }, { status: 400 });
       }
-      const updated = await db.updateOrder(params.id, body);
+      const updated = await db.updateOrder(id, body);
       if (!updated) {
         return NextResponse.json({ error: "Order not found" }, { status: 404 });
       }
       return NextResponse.json({ success: true, order: updated });
     }
 
-    const updated = await db.updateOrderStatus(params.id, body.status, {
+    const updated = await db.updateOrderStatus(id, body.status, {
       courierName: body.courierName,
       trackingCode: body.trackingCode,
     });
@@ -55,9 +57,10 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   }
 }
 
-export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const success = await db.deleteOrder(params.id);
+    const { id } = await params;
+    const success = await db.deleteOrder(id);
     if (!success) {
       return NextResponse.json({ error: "Order not found" }, { status: 404 });
     }
