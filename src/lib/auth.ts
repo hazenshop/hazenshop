@@ -1,4 +1,3 @@
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "hazen2026";
 export const AUTH_COOKIE_NAME = "hazen_admin_token";
 
 const TOKEN_SALT = "hazen-luxury-bedding-security-salt-2026";
@@ -17,7 +16,9 @@ async function sha256(message: string): Promise<string> {
  * Generates a tamper-proof SHA-256 token for authenticated admin sessions
  */
 export async function generateAdminToken(): Promise<string> {
-  return sha256(`admin-authenticated-session:${TOKEN_SALT}:${ADMIN_PASSWORD}`);
+  const password = process.env.ADMIN_PASSWORD;
+  if (!password) throw new Error("ADMIN_PASSWORD is not configured");
+  return sha256(`admin-authenticated-session:${TOKEN_SALT}:${password}`);
 }
 
 /**

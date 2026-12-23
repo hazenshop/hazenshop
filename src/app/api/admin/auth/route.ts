@@ -8,8 +8,6 @@ import {
   resetRateLimit,
 } from "@/lib/auth";
 
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "hazen2026";
-
 function getClientIp(req: NextRequest): string {
   return (
     req.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
@@ -41,9 +39,14 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    const adminPassword = process.env.ADMIN_PASSWORD;
+    if (!adminPassword) {
+      return NextResponse.json({ error: "Admin login is unavailable." }, { status: 503 });
+    }
+
     const { password } = await req.json();
 
-    if (!password || password !== ADMIN_PASSWORD) {
+    if (!password || password !== adminPassword) {
       const failure = recordFailedLogin(ip);
 
       if (failure.isLockedOut) {
