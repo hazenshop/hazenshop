@@ -14,36 +14,38 @@ import {
 const DATA_DIR = path.join(process.cwd(), ".data");
 
 function ensureDataDir() {
-  if (!fs.existsSync(DATA_DIR)) {
-    try {
+  try {
+    if (typeof fs?.existsSync === "function" && !fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
-    } catch (e) {
-      // ignore
     }
+  } catch {
+    // Read-only or Workers virtual FS — ignore
   }
 }
 
 function readJsonFile<T>(filename: string, defaultValue: T): T {
-  ensureDataDir();
-  const filePath = path.join(DATA_DIR, filename);
-  if (fs.existsSync(filePath)) {
-    try {
+  try {
+    ensureDataDir();
+    const filePath = path.join(DATA_DIR, filename);
+    if (typeof fs?.existsSync === "function" && fs.existsSync(filePath)) {
       const content = fs.readFileSync(filePath, "utf-8");
       return JSON.parse(content);
-    } catch (e) {
-      console.error(`Error reading ${filename}`, e);
     }
+  } catch {
+    // Read-only or Workers virtual FS — fall back to in-memory default
   }
   return defaultValue;
 }
 
 function writeJsonFile<T>(filename: string, data: T) {
-  ensureDataDir();
-  const filePath = path.join(DATA_DIR, filename);
   try {
-    fs.writeFileSync(filePath, JSON.stringify(data, null, 2), "utf-8");
-  } catch (e) {
-    console.error(`Error writing ${filename}`, e);
+    ensureDataDir();
+    const filePath = path.join(DATA_DIR, filename);
+    if (typeof fs?.writeFileSync === "function") {
+      fs.writeFileSync(filePath, JSON.stringify(data, null, 2), "utf-8");
+    }
+  } catch {
+    // Read-only or Workers virtual FS — ignore
   }
 }
 

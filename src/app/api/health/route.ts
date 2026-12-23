@@ -74,7 +74,7 @@ export async function GET(req: NextRequest) {
         ? "Database and application services are active and running."
         : "Database connection degraded.",
       timestamp: new Date().toISOString(),
-      uptimeSeconds: Math.floor(process.uptime()),
+      uptimeSeconds: typeof process?.uptime === "function" ? Math.floor(process.uptime()) : 0,
       totalLatencyMs: totalTimeMs,
       database: {
         activeDriver: isSupabaseConfigured ? "supabase_postgresql" : "local_json_persistence",

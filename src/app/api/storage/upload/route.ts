@@ -13,12 +13,12 @@ const UPLOADS_DIR = path.join(process.cwd(), "public", "uploads");
 const SUPABASE_BUCKET = "product-images";
 
 function ensureUploadsDir() {
-  if (!fs.existsSync(UPLOADS_DIR)) {
-    try {
+  try {
+    if (typeof fs?.existsSync === "function" && !fs.existsSync(UPLOADS_DIR)) {
       fs.mkdirSync(UPLOADS_DIR, { recursive: true });
-    } catch (e) {
-      console.error("Failed to create uploads dir", e);
     }
+  } catch {
+    // Read-only or Workers virtual FS — ignore
   }
 }
 
@@ -142,10 +142,17 @@ export async function POST(req: NextRequest) {
 
     // 2. Fallback: Save to local public/uploads if Supabase upload didn't yield a URL
     if (!publicUrl) {
-      ensureUploadsDir();
-      const filePath = path.join(UPLOADS_DIR, fileName);
-      fs.writeFileSync(filePath, buffer);
-      publicUrl = `/uploads/${fileName}`;
+      try {
+        ensureUploadsDir();
+        const filePath = path.join(UPLOADS_DIR, fileName);
+        fs.writeFileSync(filePath, buffer);
+        publicUrl = `/uploads/${fileName}`;
+      } catch {
+        return NextResponse.json(
+          { error: "Cloud storage upload failed and local filesystem is read-only" },
+          { status: 500 }
+        );
+      }
     }
 
     const compressedSizeBytes = buffer.length;
