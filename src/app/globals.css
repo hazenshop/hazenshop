@@ -28,13 +28,16 @@ body {
   width: 5px;
   height: 5px;
 }
+
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
   background: #d4cebe;
   border-radius: 9999px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: #b8873f;
 }
@@ -43,6 +46,7 @@ body {
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }
+
 .scrollbar-none {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -63,8 +67,13 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
+#nl-badge-frame {
+  display: none !important;
+}
+
 /* Mobile Touch & iOS Form Inputs (16px base font on mobile to prevent Safari auto-zoom) */
 @media screen and (max-width: 640px) {
+
   input[type="text"],
   input[type="number"],
   input[type="tel"],
@@ -77,7 +86,9 @@ body {
 }
 
 /* Subtle luxury focus rings */
-input:focus, select:focus, textarea:focus {
+input:focus,
+select:focus,
+textarea:focus {
   outline: none;
   box-shadow: 0 0 0 2px rgba(184, 135, 63, 0.25);
 }
@@ -87,6 +98,7 @@ input:focus, select:focus, textarea:focus {
   0% {
     transform: translate3d(0, 0, 0);
   }
+
   100% {
     transform: translate3d(-50%, 0, 0);
   }
@@ -103,5 +115,3 @@ input:focus, select:focus, textarea:focus {
 .animate-marquee:active {
   animation-play-state: paused;
 }
-
-
